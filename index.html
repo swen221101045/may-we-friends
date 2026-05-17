@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>May we Friends?</title>
+
+    <link rel="icon" href="https://fav.farm/💝" />
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(60deg, rgba(214, 81, 231, 0.728), rgb(255, 141, 184));
+            font-family: Arial, Helvetica, sans-serif;
+            overflow: hidden;
+            transition: background 2s ease;
+        }
+
+        /* --- REACTIVE BACKGROUND GLOW --- */
+        .glow-active {
+            animation: glowPulse 9s infinite alternate ease-in-out;
+        }
+
+        @keyframes glowPulse {
+            0% {
+                background: linear-gradient(60deg, #ff9a9e, #fecfef);
+            }
+
+            50% {
+                background: linear-gradient(60deg, #ffecd2, #fcb69f);
+            }
+
+            100% {
+                background: linear-gradient(60deg, #a18cd1, #fbc2eb);
+            }
+        }
+
+        #container {
+            position: relative;
+            width: 90vw;
+            max-width: 500px;
+            height: 70vh;
+            max-height: 600px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .shake {
+            animation: shake 0.2s ease-in-out;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            25% {
+                transform: translate(5px, 5px);
+            }
+
+            50% {
+                transform: translate(-5px, -5px);
+            }
+
+            75% {
+                transform: translate(5px, -5px);
+            }
+
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+
+        .box {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 5vw, 2.2rem);
+            margin-bottom: 30px;
+            color: #000;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        /* --- CINEMATIC ANIMATION STYLES --- */
+        .cinematic-text {
+            opacity: 0;
+            filter: blur(10px);
+            transform: scale(0.95);
+            transition: all 1.2s ease;
+            white-space: pre-wrap;
+            font-size: clamp(1rem, 4.5vw, 1.3rem) !important;
+            line-height: 1.5;
+        }
+
+        .cinematic-text.show {
+            opacity: 1;
+            filter: blur(0px);
+            transform: scale(1);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 6px;
+            height: 1.2em;
+            background: #ff4d6d;
+            margin-left: 2px;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .cinematic-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+            animation: flashEffect 0.6s ease;
+        }
+
+        @keyframes flashEffect {
+            0% {
+                opacity: 0;
+            }
+
+            30% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* ---------------------------------- */
+
+        .wobble {
+            animation: wobble 3s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        @keyframes wobble {
+
+            0%,
+            100% {
+                transform: rotate(-2deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(2deg) scale(1.08);
+            }
+        }
+
+        button {
+            border: none;
+            min-width: 100px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            padding: 10px 15px;
+            cursor: pointer;
+            margin: 10px;
+            color: #fff;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #yes {
+            background-color: rgb(255, 0, 0);
+            position: relative;
+            z-index: 5;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        #target {
+            position: absolute;
+            background-color: rgba(0, 89, 255);
+            transition: left 0.5s ease-out, top 0.5s ease-out, background-color 0.8s ease;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        #customModal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+            min-height: 50px;
+        }
+
+        #heartBtn {
+            font-size: 3.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 77, 0.4));
+        }
+
+        .pulse-heart {
+            animation: heartbeat-pulse 0.8s infinite;
+        }
+
+        @keyframes heartbeat-pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            14% {
+                transform: scale(1.3);
+            }
+
+            70% {
+                transform: scale(1);
+            }
+        }
+
+        .emoji-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .emoji {
+            position: absolute;
+            bottom: -60px;
+            font-size: 2rem;
+            animation: rise 10s linear infinite;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .sticker {
+            position: fixed;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #ff4d6d;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            z-index: 100;
+            animation: stickerPop 2s forwards ease-out;
+            font-size: 1rem;
+        }
+
+        @keyframes stickerPop {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            20% {
+                transform: scale(1.2) rotate(10deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1) translateY(-100px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <audio id="bgMusic" loop>
+        <source src="By my side.MP3" type="audio/mpeg">
+    </audio>
+
+    <div class="emoji-bg" id="emojiBg"></div>
+
+    <div id="container">
+        <div class="box">
+            <h2 class="wobble" style="font-size: clamp(1rem, 4vw, 1.5rem); margin-bottom: 10px;">Hi Senorita!😃😉🤗</h2>
+            <h1 id="mainTitle">Can we be friends forever? 💕</h1>
+            <button id="yes">Yes</button>
+            <button id="target">No</button>
+        </div>
+    </div>
+
+    <div id="customModal">
+        <div class="modal-content">
+            <p id="modalText"></p>
+            <button id="heartBtn" onclick="handleModalClick()">❤️</button>
+            <p id="hintText" style="font-size: 0.8rem; color: #888; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <script>
+        const target = document.getElementById('target');
+        const yes = document.getElementById('yes');
+        const mainTitle = document.getElementById('mainTitle');
+        const modal = document.getElementById('customModal');
+        const modalText = document.getElementById('modalText');
+        const heartBtn = document.getElementById('heartBtn');
+        const hintText = document.getElementById('hintText');
+        const bgMusic = document.getElementById('bgMusic');
+        const container = document.getElementById('container');
+
+        let modalStep = 1;
+        let noHoverCount = 0;
+        let isNoModal = false;
+        let loopInterval;
+        let stickerInterval;
+        let typewriterTimeout;
+
+        const stickers = ["Bestie!", "Yay!", "Gotcha!", "Forever!", "Love it!", "Friends!", "Best Duo!", "Together!"];
+
+        function typeWriter(text, i = 0) {
+            if (i < text.length) {
+                modalText.innerText += text.charAt(i);
+                typewriterTimeout = setTimeout(() => typeWriter(text, i + 1), 40);
+            }
+        }
+
+        function cinematicTypeWriter(text, i = 0) {
+            if (i < text.length) {
+                mainTitle.innerHTML = text.substring(0, i + 1) + '<span class="cursor"></span>';
+                setTimeout(() => cinematicTypeWriter(text, i + 1), 35);
+            } else {
+                mainTitle.innerHTML = text;
+            }
+        }
+
+        yes.addEventListener('click', () => {
+            isNoModal = false;
+            heartBtn.innerText = "❤️";
+            triggerSuccessModal();
+        });
+
+        function triggerSuccessModal() {
+            modalStep = 1;
+            modalText.innerText = "";
+            const msg1 = "Great… I was hoping you’d say yes. Your presence makes everything better.🥰😘🤗\n\n💝🤍Nice choice… Because I wasn’t planning on letting you go anyway! 😏🫶🏻\n\n😁💯know we are friends forever! 🥳\n\n👉🏻See you soon!";
+
+            modal.style.display = 'flex';
+            heartBtn.classList.add('pulse-heart');
+            hintText.innerText = "(A special message for you, open the heart ✨)";
+
+            typeWriter(msg1);
+
+            bgMusic.src = "by_my_side.MP3";
+            bgMusic.play().catch(error => { console.log("Audio play failed.", error); });
+
+            confetti({
+                particleCount: 150, spread: 70, origin: { y: 0.6 }, zIndex: 2000,
+                colors: ['#ff0000', '#ff8db8', '#ffffff', '#ffd700']
+            });
+        }
+
+        function handleModalClick() {
+            clearTimeout(typewriterTimeout);
+
+            if (isNoModal) {
+                modal.style.display = 'none';
+                target.style.display = 'inline-block';
+                heartBtn.classList.remove('pulse-heart');
+                noHoverCount = 0;
+                isNoModal = false;
+
+                // Stop the sad song when modal closes
+                bgMusic.pause();
+                return;
+            }
+
+            if (modalStep === 1) {
+                modalStep = 2;
+                modalText.innerText = "";
+                const msg2 = "if you are busy, I will wait\nif your heart feel heavy, i will listen\nif you need a hand, i will help\nno matter what life brings,\nremember this, i'm always here for you";
+
+                typeWriter(msg2);
+                hintText.innerText = "(Until the last heartbeat ❤️)";
+                confetti({ particleCount: 100, spread: 80, origin: { y: 0.7 }, zIndex: 2000, colors: ['#ff4d6d', '#ff0000'] });
+                startContinuousLoop();
+            } else {
+                modal.style.display = 'none';
+                heartBtn.classList.remove('pulse-heart');
+                clearInterval(loopInterval);
+
+                bgMusic.pause();
+                bgMusic.src = "sitaare.MP3";
+                bgMusic.load();
+                bgMusic.play().catch(e => console.log("Song play failed", e));
+
+                document.body.classList.add('glow-active');
+                stickerInterval = setInterval(createSticker, 800);
+
+                target.style.display = "none";
+                yes.innerText = "Forever! 🫶🏻";
+
+                // Cinematic animation with the new text
+                const finalMsg = "Congrats… looks like you’re stuck with me now😄\n\nHonestly, I kinda like that. I’m not going anywhere—I’ll keep choosing you every day 👀\nI’ll make sure you always feel safe with me.\nNot a bad agreement, I hope 😉\nNo escape anymore.\n\nFi Amanillah ❤️";
+
+                mainTitle.innerText = "";
+                mainTitle.classList.add('cinematic-text');
+
+                const flash = document.createElement("div");
+                flash.className = "cinematic-flash";
+                document.body.appendChild(flash);
+                setTimeout(() => flash.remove(), 600);
+
+                setTimeout(() => {
+                    mainTitle.classList.add('show');
+                    cinematicTypeWriter(finalMsg);
+                }, 300);
+            }
+        }
+
+        function moveTarget() {
+            noHoverCount++;
+
+            // Gradually fade the button to grey as the user keeps trying to click No
+            const fadeAmount = noHoverCount * 20;
+            target.style.backgroundColor = `rgb(${fadeAmount}, ${89 + fadeAmount}, ${255 - fadeAmount})`;
+
+            if (noHoverCount >= 5) {
+                isNoModal = true;
+                target.style.display = "none";
+                target.style.backgroundColor = "#7f8c8d"; // Final sad grey color
+
+                modalText.innerText = "";
+                modal.style.display = 'flex';
+                heartBtn.innerText = "💔";
+                heartBtn.classList.add('pulse-heart');
+
+                // Play Sad Song for No Button Popup
+                bgMusic.pause();
+                bgMusic.src = "maand.MP3"; // Change this to your sad song file name
+                bgMusic.play().catch(error => { console.log("Sad audio play failed.", error); });
+
+                confetti({
+                    particleCount: 40,
+                    spread: 60,
+                    origin: { y: 0 },
+                    gravity: 0.8,
+                    scalar: 2,
+                    shapes: ['text'],
+                    shapeOptions: { text: { value: ['💔', '🖤'] } },
+                    zIndex: 2000
+                });
+
+                const forcedMsg = "Ouch...😕 \n 🌠i wish we were🤌🏻, oke got it 🤜🏻,\n as your wish 🫴🏻, If destiny wishes, I will get you again 😉\n GOD Bless you💗,\n Fi Amanallaha 🫶🏻☺️✨";
+                typeWriter(forcedMsg);
+                hintText.innerText = "(Resistance is futile! Tap the heart 💔)";
+
+                return;
+            }
+
+            container.classList.add('shake');
+            setTimeout(() => container.classList.remove('shake'), 200);
+
+            const containerRect = container.getBoundingClientRect();
+            const randomX = Math.floor(Math.random() * (containerRect.width - 100));
+            const randomY = Math.floor(Math.random() * (containerRect.height - 50));
+            target.style.left = randomX + 'px';
+            target.style.top = randomY + 'px';
+        }
+
+        target.addEventListener('mouseenter', moveTarget);
+        target.addEventListener('touchstart', (e) => { e.preventDefault(); moveTarget(); });
+
+        function startContinuousLoop() {
+            loopInterval = setInterval(() => {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0, y: 0.6 }, zIndex: 2000, colors: ['#ff4d6d', '#ff0000'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1, y: 0.6 }, zIndex: 2000, colors: ['#ff4d6d', '#ffffff'] });
+            }, 200);
+        }
+
+        function createSticker() {
+            const div = document.createElement('div');
+            div.className = 'sticker';
+            div.innerText = stickers[Math.floor(Math.random() * stickers.length)];
+            div.style.left = Math.random() * 70 + 15 + '%';
+            div.style.top = Math.random() * 70 + 15 + '%';
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2000);
+        }
+
+        const emojis = ['💕', '😊', '🌸', '😍', '💝', '🥰', '🌷', '💖', '😘', '🌹', '💗', '🤗'];
+        function createEmoji() {
+            const span = document.createElement('span');
+            span.className = 'emoji';
+            span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            span.style.left = Math.random() * 100 + '%';
+            span.style.animationDuration = (Math.random() * 4 + 8) + 's';
+            document.getElementById('emojiBg').appendChild(span);
+            setTimeout(() => span.remove(), 12000);
+        }
+        setInterval(createEmoji, 400);
+    </script>
+</body>
+
+</html>
